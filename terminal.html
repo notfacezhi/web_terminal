@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ZERO_DAY // CYBERSECURITY_PLATFORM</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root {
+        /* Theme Variables */
+        --theme-primary: #00ff00;
+        --theme-primary-dim: #00cc00;
+        --theme-primary-dark: #003300;
+        --theme-background: #050a05;
+        --theme-surface: #0a140a;
+
+        /* Fonts */
+        --font-display: 'Space Grotesk', monospace;
+        --font-mono: 'Space Grotesk', monospace;
+    }
+
+    /* Reset & Base */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        background-color: var(--theme-background);
+        color: var(--theme-primary);
+        font-family: var(--font-display);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background-color: var(--theme-primary);
+        color: #000000;
+    }
+
+    a {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    button, input {
+        font-family: inherit;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 16px;
+        background: var(--theme-background);
+        border-left: 1px solid var(--theme-primary-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+        background: var(--theme-primary);
+        border: 2px solid var(--theme-background);
+        box-shadow: inset 0 0 0 2px var(--theme-primary-dark);
+    }
+    ::-webkit-scrollbar-track {
+        background: #001100;
+        background-image: radial-gradient(var(--theme-primary-dark) 15%, transparent 16%), radial-gradient(var(--theme-primary-dark) 15%, transparent 16%);
+        background-size: 4px 4px;
+    }
+
+    /* CRT Effects */
+    .crt-overlay {
+        pointer-events: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+        background-size: 100% 2px, 3px 100%;
+        z-index: 9999;
+        mix-blend-mode: overlay;
+    }
+    .crt-vignette {
+        pointer-events: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,20,0,0.4) 100%);
+        z-index: 9998;
+    }
+
+    /* Utilities & Components */
+    .text-glow {
+        text-shadow: 0 0 4px rgba(0, 255, 0, 0.5);
+    }
+    .box-glow {
+        box-shadow: 0 0 10px rgba(0, 255, 0, 0.1), inset 0 0 20px rgba(0, 255, 0, 0.05);
+    }
+    .retro-border {
+        border: 1px solid var(--theme-primary);
+        position: relative;
+    }
+    .retro-border::before {
+        content: '';
+        position: absolute;
+        top: -1px; left: -1px; right: -1px; bottom: -1px;
+        box-shadow: 0 0 8px rgba(0, 255, 0, 0.3);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 80rem; /* 7xl equivalent */
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+    @media (min-width: 640px) { .container { padding: 0 1.5rem; } }
+    @media (min-width: 1024px) { .container { padding: 0 2rem; } }
+
+    /* Animations */
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: .5; }
+    }
+    .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    @keyframes slide {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(300%); }
+    }
+    @keyframes marquee {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+
+    /* Header */
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background-color: rgba(5, 10, 5, 0.95);
+        border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+        backdrop-filter: blur(4px);
+    }
+    .header-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    @media (min-width: 640px) { .header-content { padding: 0.5rem 1.5rem; font-size: 0.875rem; } }
+    @media (min-width: 1024px) { .header-content { padding: 0.5rem 2rem; } }
+
+    .header-left, .header-right { display: flex; align-items: center; }
+    .header-left { gap: 1rem; }
+    .header-right { gap: 1.5rem; font-family: var(--font-mono); }
+    
+    .brand { display: flex; items: center; gap: 0.5rem; }
+    .brand-text { font-weight: 700; }
+    
+    .separator { display: none; color: rgba(0, 255, 0, 0.5); }
+    .status { display: none; color: rgba(0, 255, 0, 0.8); }
+    @media (min-width: 640px) { .separator, .status { display: inline-block; } }
+
+    .header-stats { display: none; gap: 1.5rem; }
+    @media (min-width: 768px) { .header-stats { display: flex; } }
+    .header-stats span { opacity: 0.7; }
+
+    .btn-login {
+        border: 1px solid var(--theme-primary);
+        padding: 0.25rem 0.75rem;
+        font-weight: 700;
+        transition: background-color 0.2s, color 0.2s;
+    }
+    .btn-login:hover {
+        background-color: var(--theme-primary);
+        color: #000000;
+    }
+
+    .scanline {
+        height: 1px;
+        width: 100%;
+        background-color: rgba(0, 255, 0, 0.2);
+        overflow: hidden;
+        position: relative;
+    }
+    .scanline-bar {
+        position: absolute;
+        top: 0; left: 0;
+        height: 100%;
+        width: 33.33%;
+        background-color: rgba(0, 255, 0, 0.6);
+        filter: blur(2px);
+        animation: slide 3s linear infinite;
+    }
+
+    /* Main Content */
+    .main-wrapper {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3rem;
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+    }
+    @media (min-width: 640px) { .main-wrapper { gap: 5rem; } }
+
+    /* Hero Section */
+    .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding-top: 2rem;
+    }
+    @media (min-width: 1024px) { 
+        .hero-grid { grid-template-columns: repeat(12, 1fr); } 
+    }
+
+    .hero-main {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    @media (min-width: 1024px) { .hero-main { grid-column: span 8; } }
+
+    .hero-card {
+        background-color: rgba(10, 20, 10, 0.5);
+        padding: 1.5rem;
+        min-height: 400px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+    @media (min-width: 640px) { .hero-card { padding: 2rem; } }
+
+    .hero-bg-grid {
+        position: absolute;
+        inset: 0;
+        opacity: 0.1;
+        background-image: linear-gradient(var(--theme-primary) 1px, transparent 1px), linear-gradient(90deg, var(--theme-primary) 1px, transparent 1px);
+        background-size: 20px 20px;
+    }
+
+    .hero-content { position: relative; z-index: 10; display: flex; flex-direction: column; gap: 1rem; }
+    
+    .terminal-line { font-family: var(--font-mono); font-size: 0.875rem; opacity: 0.7; margin-bottom: 0.5rem; }
+
+    .hero-title {
+        font-size: 2.25rem;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.05em;
+    }
+    @media (min-width: 640px) { .hero-title { font-size: 3.75rem; } }
+    @media (min-width: 768px) { .hero-title { font-size: 4.5rem; } }
+
+    .hero-title span.white { color: #ffffff; }
+    .hero-title span.block { display: block; margin-bottom: 0.5rem; }
+
+    .hero-desc {
+        max-width: 36rem;
+        margin-top: 1rem;
+        font-size: 1.125rem;
+        line-height: 1.625;
+        font-family: var(--font-mono);
+        border-left: 2px solid var(--theme-primary);
+        padding-left: 1rem;
+        opacity: 0.9;
+    }
+    @media (min-width: 640px) { .hero-desc { font-size: 1.25rem; } }
+
+    .hero-actions {
+        position: relative; z-index: 10; margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem;
+    }
+
+    .btn-primary {
+        background-color: var(--theme-primary);
+        color: #000000;
+        padding: 0.75rem 1.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+        box-shadow: 4px 4px 0px 0px rgba(0,50,0,1);
+    }
+    .btn-primary:hover {
+        background-color: #ffffff;
+        color: #000000;
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px 0px rgba(0,50,0,1);
+    }
+
+    .btn-outline {
+        border: 1px solid var(--theme-primary);
+        color: var(--theme-primary);
+        padding: 0.75rem 1.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: transparent;
+        cursor: pointer;
+    }
+    .btn-outline:hover {
+        background-color: rgba(0, 255, 0, 0.2);
+    }
+
+    /* Diagnostics Panel */
+    .hero-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    @media (min-width: 1024px) { .hero-sidebar { grid-column: span 4; } }
+
+    .diagnostics-card {
+        background-color: var(--theme-surface);
+        padding: 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .diag-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+        padding-bottom: 0.5rem;
+    }
+    .diag-title { font-weight: 700; font-size: 0.875rem; }
+    .diag-status { font-size: 0.75rem; }
+
+    .diag-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+    }
+    @media (min-width: 640px) { .diag-bars { font-size: 0.875rem; } }
+
+    .diag-item { display: flex; flex-direction: column; gap: 0.25rem; }
+    .diag-label { display: flex; justify-content: space-between; }
+    .diag-bar { letter-spacing: -0.05em; overflow: hidden; white-space: nowrap; }
+
+    .console-log {
+        margin-top: auto;
+        border-top: 1px solid rgba(0, 255, 0, 0.3);
+        padding-top: 1rem;
+        height: 8rem;
+        overflow: hidden;
+        position: relative;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        opacity: 0.8;
+        background-color: rgba(0, 0, 0, 0.4);
+        padding: 0.5rem;
+    }
+    .console-gradient {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, var(--theme-background), transparent, transparent);
+        z-index: 10;
+    }
+    .console-log p { margin-bottom: 0.25rem; }
+    .text-white { color: #ffffff; }
+
+    /* Partners Marquee */
+    .marquee-section {
+        border-top: 1px solid rgba(0, 255, 0, 0.3);
+        border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+        background-color: rgba(0, 255, 0, 0.05);
+        padding: 1rem 0;
+    }
+    .marquee-container {
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        gap: 1.5rem;
+    }
+    .marquee-label {
+        white-space: nowrap;
+        font-weight: 700;
+        font-size: 0.875rem;
+        background-color: var(--theme-primary);
+        color: #000000;
+        padding: 0.25rem 0.5rem;
+        margin-left: 1rem;
+    }
+    @media (min-width: 768px) { .marquee-label { margin-left: 0; } }
+
+    .marquee-wrapper {
+        flex: 1;
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+    }
+    .marquee-content {
+        display: flex;
+        gap: 3rem;
+        align-items: center;
+        white-space: nowrap;
+        padding: 0 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        opacity: 0.8;
+        animation: marquee 20s linear infinite;
+    }
+
+    /* Section Header */
+    .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid rgba(0, 255, 0, 0.5);
+        padding-bottom: 0.5rem;
+    }
+    .section-title { font-size: 1.5rem; font-weight: 700; }
+    .section-meta { font-size: 0.75rem; font-family: var(--font-mono); }
+
+    /* Modules Grid */
+    .modules-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    @media (min-width: 768px) { .modules-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .modules-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .module-card {
+        background-color: var(--theme-surface);
+        border-radius: 0.125rem;
+        transition: background-color 0.3s;
+    }
+    .module-card:hover { background-color: rgba(0, 255, 0, 0.1); }
+
+    .module-header {
+        background-color: rgba(0, 255, 0, 0.2);
+        padding: 0.25rem 0.75rem;
+        border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .module-filename { font-size: 0.75rem; font-weight: 700; }
+    
+    .module-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    
+    .module-icon {
+        height: 3rem; width: 3rem;
+        border: 1px solid var(--theme-primary);
+        display: flex; align-items: center; justify-content: center;
+        background-color: #000000;
+    }
+    .module-name { font-size: 1.125rem; font-weight: 700; color: #ffffff; transition: color 0.3s; }
+    .module-card:hover .module-name { color: var(--theme-primary); }
+    
+    .module-desc { font-size: 0.875rem; opacity: 0.8; font-family: var(--font-mono); line-height: 1.5; }
+
+    /* Execution Chain */
+    .execution-chain {
+        padding: 2rem;
+        background-color: rgba(10, 20, 10, 0.3);
+        position: relative;
+    }
+    .chain-label {
+        position: absolute; top: 0; left: 1rem;
+        transform: translateY(-50%);
+        background-color: var(--theme-background);
+        padding: 0 0.5rem;
+        color: var(--theme-primary);
+        font-weight: 700;
+    }
+    .chain-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        position: relative;
+    }
+    @media (min-width: 768px) { .chain-container { flex-direction: row; } }
+
+    .chain-line {
+        position: absolute; top: 50%; left: 0; width: 100%; height: 2px;
+        background-color: rgba(0, 255, 0, 0.3);
+        z-index: 0;
+        transform: translateY(-50%);
+        display: none;
+    }
+    @media (min-width: 768px) { .chain-line { display: block; } }
+
+    .chain-node {
+        display: flex; flex-direction: column; align-items: center; gap: 1rem;
+        background-color: var(--theme-background);
+        padding: 1rem;
+        z-index: 10;
+        border: 1px solid transparent;
+        transition: all 0.3s;
+        width: 100%;
+    }
+    @media (min-width: 768px) { .chain-node { width: auto; } }
+    .chain-node:hover { border-color: var(--theme-primary); }
+
+    .node-icon {
+        height: 4rem; width: 4rem;
+        border-radius: 50%;
+        border: 2px solid var(--theme-primary);
+        display: flex; align-items: center; justify-content: center;
+        background-color: var(--theme-surface);
+        box-shadow: 0 0 15px rgba(0,255,0,0.3);
+    }
+    .node-info { text-align: center; }
+    .node-title { font-weight: 700; color: #ffffff; }
+    .node-sub { font-size: 0.75rem; font-family: var(--font-mono); opacity: 0.7; }
+    
+    .chain-connector-mobile { height: 2rem; width: 2px; background-color: rgba(0, 255, 0, 0.3); display: block; }
+    @media (min-width: 768px) { .chain-connector-mobile { display: none; } }
+
+    /* Vulnerability Table */
+    .vuln-container {
+        background-color: var(--theme-surface);
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .vol-label {
+        position: absolute; top: 0; right: 0; padding: 0.5rem;
+        font-size: 0.75rem; color: rgba(0, 255, 0, 0.4);
+        font-family: var(--font-mono);
+    }
+    .table-responsive { overflow-x: auto; }
+    .vuln-table {
+        width: 100%;
+        text-align: left;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        border-collapse: collapse;
+    }
+    .vuln-table th {
+        border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+        color: var(--theme-primary);
+        padding: 0.5rem 1rem 0.5rem 0;
+    }
+    .vuln-table td {
+        padding: 0.75rem 1rem 0.75rem 0;
+        border-bottom: 1px solid rgba(0, 255, 0, 0.1);
+        opacity: 0.9;
+    }
+    .vuln-table tr:hover td { background-color: rgba(0, 255, 0, 0.1); }
+    .vuln-table tr:hover td:first-child { color: #ffffff; }
+    .file-meta { opacity: 0.7; }
+    .table-footer { margin-top: 1rem; font-size: 0.75rem; font-family: var(--font-mono); opacity: 0.6; }
+
+    /* Incident Response */
+    .incident-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    @media (min-width: 1024px) { .incident-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .playbook-list { display: flex; flex-direction: column; gap: 1rem; font-family: var(--font-mono); }
+    .playbook-item { display: flex; gap: 1rem; align-items: flex-start; }
+    .step-num { min-width: 3rem; color: rgba(0, 255, 0, 0.5); font-weight: 700; }
+    .step-content h3 { font-weight: 700; color: #ffffff; margin-bottom: 0.25rem; }
+    .step-content p { font-size: 0.875rem; opacity: 0.8; }
+
+    .terminal-window {
+        background-color: #000000;
+        padding: 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    @media (min-width: 640px) { .terminal-window { font-size: 0.875rem; } }
+    
+    .terminal-header {
+        display: flex; justify-content: space-between;
+        border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+        padding-bottom: 0.5rem; margin-bottom: 0.5rem;
+        color: rgba(0, 255, 0, 0.5); text-transform: uppercase; font-size: 0.75rem;
+    }
+    .terminal-body { flex: 1; overflow-y: auto; color: rgba(0, 204, 0, 1); display: flex; flex-direction: column; gap: 0.5rem; }
+    .term-prompt { color: #ffffff; }
+    .term-alert { color: #ef4444; background-color: rgba(127, 29, 29, 0.2); padding: 0 0.25rem; }
+    
+    .progress-bar { width: 100%; height: 0.5rem; background-color: rgba(0, 255, 0, 0.1); position: relative; overflow: hidden; margin: 0.5rem 0; }
+    .progress-fill { position: absolute; top: 0; left: 0; height: 100%; width: 66%; background-color: var(--theme-primary); animation: pulse 2s infinite; }
+
+    /* Transmission Logs */
+    .logs-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    @media (min-width: 1024px) { .logs-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .log-card {
+        background-color: var(--theme-surface);
+        border: 1px solid rgba(0, 255, 0, 0.4);
+        padding: 0.25rem;
+    }
+    .log-header {
+        background-color: var(--theme-primary);
+        color: #000000;
+        padding: 0.25rem 0.5rem;
+        font-weight: 700;
+        font-size: 0.875rem;
+        margin-bottom: 0.25rem;
+        display: flex; justify-content: space-between;
+    }
+    .log-body {
+        padding: 1.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        line-height: 1.625;
+        position: relative;
+    }
+    .quote-mark {
+        position: absolute; top: 1rem; right: 1rem;
+        color: rgba(0, 255, 0, 0.2);
+        font-size: 3.75rem;
+        user-select: none;
+    }
+    .log-footer {
+        display: flex; align-items: center; gap: 0.75rem;
+        margin-top: 1.5rem; border-top: 1px solid rgba(0, 255, 0, 0.2);
+        padding-top: 1rem;
+    }
+    .avatar-placeholder {
+        height: 2.5rem; width: 2.5rem;
+        background-color: rgba(0, 255, 0, 0.2);
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 0.125rem;
+    }
+    .user-info p:first-child { font-weight: 700; color: var(--theme-primary); }
+    .user-info p:last-child { font-size: 0.75rem; opacity: 0.6; }
+
+    /* Pricing */
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    @media (min-width: 768px) { .pricing-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .pricing-card {
+        border: 1px solid rgba(0, 255, 0, 0.3);
+        background-color: rgba(10, 20, 10, 0.5);
+        display: flex; flex-direction: column;
+        transition: all 0.3s;
+    }
+    .pricing-card:hover { border-color: var(--theme-primary); background-color: var(--theme-surface); }
+    
+    .pricing-card.featured {
+        border: 2px solid var(--theme-primary);
+        background-color: var(--theme-surface);
+        box-shadow: 0 0 20px rgba(0,255,0,0.15);
+        z-index: 10;
+    }
+    @media (min-width: 768px) { .pricing-card.featured { transform: translateY(-1rem); } }
+    
+    .featured-badge {
+        background-color: var(--theme-primary);
+        color: #000000;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.25rem;
+    }
+
+    .pricing-header { padding: 1rem; border-bottom: 1px solid rgba(0, 255, 0, 0.3); }
+    .pricing-title { font-size: 1.25rem; font-weight: 700; color: #ffffff; }
+    .pricing-price { font-size: 1.5rem; font-family: var(--font-mono); margin-top: 0.5rem; }
+    .pricing-body { padding: 1.5rem; flex: 1; font-family: var(--font-mono); font-size: 0.875rem; }
+    .pricing-features { display: flex; flex-direction: column; gap: 0.75rem; list-style: none; }
+    .feature-item { display: flex; gap: 0.5rem; align-items: center; }
+    .feature-item.dim { opacity: 0.5; }
+    .pricing-footer { padding: 1rem; }
+    
+    .btn-full { width: 100%; display: block; text-align: center; }
+
+    /* CTA Section */
+    .cta-section { margin-top: 2.5rem; padding: 0.25rem; background-color: var(--theme-surface); }
+    .cta-bg {
+        position: relative;
+        height: 300px;
+        width: 100%;
+        background-color: #001100;
+        overflow: hidden;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        padding: 1.5rem;
+        background-image: radial-gradient(circle at center, rgba(0,50,0,0.5) 0%, rgba(5,10,5,1) 100%), url('https://lh3.googleusercontent.com/aida-public/AB6AXuDBrACWa05VECUt-1fbTrO6L3Z_qQFoPLAHVVbilf_VL1w9rgQKCHrMR61gkaOyDYgqAEz93hLQ3wlxhD6WCJXkwck55NFDNOpp7kf_NmCnYkcAgXNtIgD3L4P0NM2ReOfe66XdJ5kEjFq_fnzUwU2StB-k1qSsNeg5vZeLB9_RSpr-phZ-W1SV5zJWfjUY--9JnMZ6MaDb-d-VL3qQgvRhASa_fKkGfc3JTQb66yQEwT_BWBOHlDKTQe23-wMxKsVvx-hQp1ESQ6t-');
+        background-size: cover;
+        background-position: center;
+    }
+    @media (min-width: 640px) { .cta-bg { height: 400px; } }
+    
+    .cta-overlay { absolute: inset-0; background-color: rgba(0,0,0,0.4); z-index: 0; }
+    .cta-content {
+        position: relative; z-index: 10;
+        max-width: 42rem;
+        background-color: rgba(0,0,0,0.8);
+        padding: 2rem;
+        border: 1px solid rgba(0, 255, 0, 0.5);
+        backdrop-filter: blur(4px);
+    }
+    .cta-form { display: flex; flex-direction: column; gap: 1rem; justify-content: center; }
+    @media (min-width: 640px) { .cta-form { flex-direction: row; } }
+    
+    .input-field {
+        background-color: #000000;
+        border: 1px solid rgba(0, 255, 0, 0.5);
+        color: #ffffff;
+        padding: 0.5rem 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        width: 100%;
+    }
+    @media (min-width: 640px) { .input-field { width: 16rem; } }
+    .input-field:focus { outline: none; border-color: var(--theme-primary); box-shadow: 0 0 0 1px var(--theme-primary); }
+
+    /* Footer */
+    .site-footer {
+        border-top: 2px solid rgba(0, 255, 0, 0.2);
+        background-color: #000000;
+        margin-top: 3rem;
+        padding: 2.5rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    .footer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: rgba(0, 255, 0, 0.6);
+    }
+    @media (min-width: 768px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } }
+    
+    .footer-hex {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.25rem 1rem;
+    }
+    .footer-links { display: flex; gap: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .footer-links a:hover { color: var(--theme-primary); text-decoration: underline; }
+    
+    .social-links { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+    .social-icon {
+        height: 2rem; width: 2rem;
+        border: 1px solid rgba(0, 255, 0, 0.3);
+        display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s;
+    }
+    .social-icon:hover { background-color: var(--theme-primary); color: #000000; }
+    
+    .footer-right { display: flex; flex-direction: column; gap: 1rem; }
+    @media (min-width: 768px) { .footer-right { align-items: flex-end; text-align: right; } }
+
+</style>
+</head>
+<body>
+
+<div class="crt-overlay"></div>
+<div class="crt-vignette"></div>
+
+<header class="site-header">
+    <div class="container">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="brand">
+                    <span class="material-symbols-outlined animate-pulse" style="font-size: 1rem;">terminal</span>
+                    <span class="brand-text text-glow">ZERO_DAY</span>
+                </div>
+                <span class="separator">//</span>
+                <span class="status">SYS_STATUS: ONLINE</span>
+            </div>
+            <div class="header-right">
+                <div class="header-stats">
+                    <span>RAM: 64KB</span>
+                    <span>PORT: 8080</span>
+                    <span>USER: ADMIN</span>
+                </div>
+                <a class="btn-login" href="#">[ LOGIN ]</a>
+            </div>
+        </div>
+    </div>
+    <div class="scanline">
+        <div class="scanline-bar"></div>
+    </div>
+</header>
+
+<main class="container main-wrapper">
+    
+    <!-- Hero Section -->
+    <section class="hero-grid">
+        <div class="hero-main">
+            <div class="retro-border hero-card box-glow">
+                <div class="hero-bg-grid"></div>
+                <div class="hero-content">
+                    <div class="terminal-line">C:\ZERO_DAY\SYSTEM\ROOT&gt; EXECUTE PROTOCOL_V1.EXE</div>
+                    <h1 class="hero-title text-glow">
+                        <span class="block">&gt; PREVENT</span>
+                        <span class="block white">THE UNKNOWN_</span>
+                    </h1>
+                    <div style="margin-top: 1rem;">
+                        <p class="hero-desc">
+                            INITIALIZING ZERO_DAY DEFENSE MATRIX...<br/>
+                            THREAT LEVEL: CRITICAL<br/>
+                            SOLUTION: DEPLOYED
+                        </p>
+                    </div>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn-primary">
+                        <span class="material-symbols-outlined" style="font-size: 1.125rem;">play_arrow</span>
+                        [ EXECUTE_DEMO ]
+                    </button>
+                    <button class="btn-outline">
+                        <span class="material-symbols-outlined" style="font-size: 1.125rem;">download</span>
+                        DOCS.TXT
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-sidebar">
+            <div class="retro-border diagnostics-card box-glow">
+                <div class="diag-header">
+                    <h3 class="diag-title">SYSTEM_DIAGNOSTICS</h3>
+                    <span class="animate-pulse" style="font-size: 0.75rem;">● LIVE</span>
+                </div>
+                <div class="diag-bars">
+                    <div class="diag-item">
+                        <div class="diag-label">
+                            <span>THREAT_DETECTION</span>
+                            <span>98%</span>
+                        </div>
+                        <div class="diag-bar" style="color: var(--theme-primary);">
+                            [||||||||||||||||||||||||||||||||||..]
+                        </div>
+                    </div>
+                    <div class="diag-item">
+                        <div class="diag-label">
+                            <span>NETWORK_LOAD</span>
+                            <span>42%</span>
+                        </div>
+                        <div class="diag-bar" style="color: var(--theme-primary);">
+                            [|||||||||||||||.....................]
+                        </div>
+                    </div>
+                    <div class="diag-item">
+                        <div class="diag-label">
+                            <span>ENCRYPTION_KEY</span>
+                            <span>2048b</span>
+                        </div>
+                        <div class="diag-bar" style="color: var(--theme-primary);">
+                            [||||||||||||||||||||||||||||||||||||]
+                        </div>
+                    </div>
+                </div>
+                <div class="console-log">
+                    <div class="console-gradient"></div>
+                    <p>&gt; SCANNING PORTS...</p>
+                    <p class="text-white">&gt; MALWARE DETECTED: BLOCKED</p>
+                    <p>&gt; IP 192.168.0.1 VERIFIED</p>
+                    <p>&gt; UPDATING DEFINITIONS...</p>
+                    <p>&gt; PACKET LOSS: 0.001%</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partners Marquee -->
+    <section class="marquee-section">
+        <div class="marquee-container">
+            <span class="marquee-label">AUTHORIZED_PARTNERS:</span>
+            <div class="marquee-wrapper">
+                <div class="marquee-content">
+                    <span>CORP_A [VERIFIED]</span>
+                    <span>// GLOBAL_SECURE</span>
+                    <span>[ DATA_DYNAMICS ]</span>
+                    <span>NET_SHIELD_INC</span>
+                    <span>// CYBER_DYNE</span>
+                    <span>CORP_A [VERIFIED]</span>
+                    <span>// GLOBAL_SECURE</span>
+                    <span>[ DATA_DYNAMICS ]</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Modules -->
+    <section>
+        <div class="section-head">
+            <h2 class="section-title text-glow">SYSTEM_MODULES (DIR /W)</h2>
+            <span class="section-meta">4 FILES FOUND.</span>
+        </div>
+        <div class="modules-grid">
+            <!-- Module 1 -->
+            <div class="retro-border module-card">
+                <div class="module-header">
+                    <span class="module-filename">AUTO_PATCH.BAT</span>
+                    <span class="material-symbols-outlined" style="font-size: 0.875rem;">settings_suggest</span>
+                </div>
+                <div class="module-body">
+                    <div class="module-icon">
+                        <span class="material-symbols-outlined" style="font-size: 1.5rem;">healing</span>
+                    </div>
+                    <h3 class="module-name">VULNERABILITY_FIX</h3>
+                    <p class="module-desc">
+                        Automated patch deployment prevents zero-day exploits before execution.
+                    </p>
+                </div>
+            </div>
+            <!-- Module 2 -->
+            <div class="retro-border module-card">
+                <div class="module-header">
+                    <span class="module-filename">FIREWALL_X.SYS</span>
+                    <span class="material-symbols-outlined" style="font-size: 0.875rem;">security</span>
+                </div>
+                <div class="module-body">
+                    <div class="module-icon">
+                        <span class="material-symbols-outlined" style="font-size: 1.5rem;">shield</span>
+                    </div>
+                    <h3 class="module-name">ACTIVE_SHIELDING</h3>
+                    <p class="module-desc">
+                        Real-time packet inspection filters malicious traffic instantly.
+                    </p>
+                </div>
+            </div>
+            <!-- Module 3 -->
+            <div class="retro-border module-card">
+                <div class="module-header">
+                    <span class="module-filename">ENCRYPTION.DLL</span>
+                    <span class="material-symbols-outlined" style="font-size: 0.875rem;">lock</span>
+                </div>
+                <div class="module-body">
+                    <div class="module-icon">
+                        <span class="material-symbols-outlined" style="font-size: 1.5rem;">key</span>
+                    </div>
+                    <h3 class="module-name">E2E_OBSCURITY</h3>
+                    <p class="module-desc">
+                        Military-grade encryption algorithms for data at rest and in transit.
+                    </p>
+                </div>
+            </div>
+            <!-- Module 4 -->
+            <div class="retro-border module-card">
+                <div class="module-header">
+                    <span class="module-filename">AI_CORE.EXE</span>
+                    <span class="material-symbols-outlined" style="font-size: 0.875rem;">memory</span>
+                </div>
+                <div class="module-body">
+                    <div class="module-icon">
+                        <span class="material-symbols-outlined" style="font-size: 1.5rem;">psychology</span>
+                    </div>
+                    <h3 class="module-name">NEURAL_DEFENSE</h3>
+                    <p class="module-desc">
+                        Predictive AI models anticipate attack vectors before they emerge.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Execution Chain -->
+    <section class="retro-border execution-chain box-glow">
+        <div class="chain-label">[ EXECUTION_CHAIN ]</div>
+        <div class="chain-container">
+            <div class="chain-line"></div>
+            
+            <div class="chain-node">
+                <div class="node-icon">
+                    <span class="material-symbols-outlined" style="font-size: 2rem;">radar</span>
+                </div>
+                <div class="node-info">
+                    <h4 class="node-title">1. SCAN</h4>
+                    <p class="node-sub">Detect Anomalies</p>
+                </div>
+            </div>
+            
+            <div class="chain-connector-mobile"></div>
+
+            <div class="chain-node">
+                <div class="node-icon">
+                    <span class="material-symbols-outlined" style="font-size: 2rem;">analytics</span>
+                </div>
+                <div class="node-info">
+                    <h4 class="node-title">2. ANALYZE</h4>
+                    <p class="node-sub">Isolate Threat</p>
+                </div>
+            </div>
+            
+            <div class="chain-connector-mobile"></div>
+
+            <div class="chain-node">
+                <div class="node-icon">
+                    <span class="material-symbols-outlined" style="font-size: 2rem;">gavel</span>
+                </div>
+                <div class="node-info">
+                    <h4 class="node-title">3. NEUTRALIZE</h4>
+                    <p class="node-sub">Execute Counter</p>
+                </div>
+            </div>
+            
+            <div class="chain-connector-mobile"></div>
+
+            <div class="chain-node">
+                <div class="node-icon">
+                    <span class="material-symbols-outlined" style="font-size: 2rem;">history</span>
+                </div>
+                <div class="node-info">
+                    <h4 class="node-title">4. REPORT</h4>
+                    <p class="node-sub">Log Incident</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vulnerability Assessment -->
+    <section>
+        <div class="section-head">
+            <h2 class="section-title text-glow">VULNERABILITY_ASSESSMENT</h2>
+            <span class="section-meta">DIR: C:\VULN_SCAN</span>
+        </div>
+        <div class="retro-border vuln-container">
+            <div class="vol-label">VOL_LABEL: SECURITY_AUDIT</div>
+            <div class="table-responsive">
+                <table class="vuln-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">FILENAME</th>
+                            <th style="width: 15%;">SIZE</th>
+                            <th style="width: 15%;">TYPE</th>
+                            <th>DESCRIPTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="file-name">PORT_SCAN.EXE</td>
+                            <td class="file-meta">64KB</td>
+                            <td class="file-meta">BINARY</td>
+                            <td>Identifies open ports and listening services across network nodes.</td>
+                        </tr>
+                        <tr>
+                            <td class="file-name">CODE_AUDIT.BAT</td>
+                            <td class="file-meta">12KB</td>
+                            <td class="file-meta">SCRIPT</td>
+                            <td>Static analysis of source code repositories for insecure patterns.</td>
+                        </tr>
+                        <tr>
+                            <td class="file-name">CONFIG_CHECK.SYS</td>
+                            <td class="file-meta">256KB</td>
+                            <td class="file-meta">SYSTEM</td>
+                            <td>Validates server configurations against CIS benchmarks.</td>
+                        </tr>
+                        <tr>
+                            <td class="file-name">REPORT_GEN.COM</td>
+                            <td class="file-meta">128KB</td>
+                            <td class="file-meta">COMMAND</td>
+                            <td>Generates compliance reports (ISO, GDPR, HIPAA) automatically.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-footer">
+                4 File(s)    460,800 bytes<br/>
+                2 Dir(s)   2,147,483,648 bytes free
+            </div>
+        </div>
+    </section>
+
+    <!-- Incident Response -->
+    <section class="incident-grid">
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div style="border-bottom: 1px solid rgba(0, 255, 0, 0.5); padding-bottom: 0.5rem; display: inline-block;">
+                <h2 class="section-title text-glow">INCIDENT_RESPONSE</h2>
+            </div>
+            <div class="playbook-list">
+                <div class="playbook-item">
+                    <div class="step-num">[01]</div>
+                    <div class="step-content">
+                        <h3>IDENTIFICATION</h3>
+                        <p>Real-time anomaly detection triggers immediate alert protocols when heuristics deviate from baseline.</p>
+                    </div>
+                </div>
+                <div class="playbook-item">
+                    <div class="step-num">[02]</div>
+                    <div class="step-content">
+                        <h3>CONTAINMENT</h3>
+                        <p>Automated air-gapping of infected nodes to prevent lateral movement within the subnet.</p>
+                    </div>
+                </div>
+                <div class="playbook-item">
+                    <div class="step-num">[03]</div>
+                    <div class="step-content">
+                        <h3>ERADICATION</h3>
+                        <p>Deployment of hunter-killer scripts to purge malware artifacts and close backdoors.</p>
+                    </div>
+                </div>
+                <div class="playbook-item">
+                    <div class="step-num">[04]</div>
+                    <div class="step-content">
+                        <h3>RECOVERY</h3>
+                        <p>System restoration from immutable backups with integrity verification checksums.</p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-outline" style="align-self: flex-start;">[ VIEW_PLAYBOOKS ]</button>
+        </div>
+        
+        <div class="retro-border terminal-window box-glow">
+            <div class="terminal-header">
+                <span>TERMINAL_SESSION_404</span>
+                <span>ROOT_ACCESS</span>
+            </div>
+            <div class="terminal-body">
+                <p><span class="text-white">root@ZERO_DAY:~#</span> ./initiate_response.sh -target 192.168.1.45</p>
+                <p style="color: var(--theme-primary-dim);">&gt; LOADING MODULES... OK</p>
+                <p style="color: var(--theme-primary-dim);">&gt; TARGET STATUS: <span class="term-alert">COMPROMISED</span></p>
+                <p style="color: var(--theme-primary-dim);">&gt; ISOLATING NETWORK INTERFACE... OK</p>
+                <p style="color: var(--theme-primary-dim);">&gt; KILLING PROCESS ID 4492 (TROJAN.WIN32)... OK</p>
+                <p style="color: var(--theme-primary-dim);">&gt; SCANNING FOR PERSISTENCE MECHANISMS...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <p style="color: var(--theme-primary-dim);">&gt; REGISTRY KEYS CLEANED: 3</p>
+                <p style="color: var(--theme-primary-dim);">&gt; INITIATING RESTORE FROM SNAPSHOT 2023-10-25...</p>
+                <p class="text-white animate-pulse">&gt; WAITING FOR CONFIRMATION_</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transmission Logs -->
+    <section class="logs-grid">
+        <div class="log-card box-glow">
+            <div class="log-header">
+                <span>TRANSMISSION_LOG_001.TXT</span>
+                <span>[ ENCRYPTED ]</span>
+            </div>
+            <div class="log-body">
+                <span class="quote-mark">"</span>
+                <p class="text-white" style="margin-bottom: 1rem;">
+                    "TARGET ACQUIRED: ZERO_DAY. EFFICIENCY EXCEEDS PARAMETERS. SYSTEM INTEGRITY RESTORED IN T-MINUS 30 SECONDS. UNPRECEDENTED RESPONSE TIME."
+                </p>
+                <div class="log-footer">
+                    <div class="avatar-placeholder">
+                        <span class="material-symbols-outlined">person</span>
+                    </div>
+                    <div class="user-info">
+                        <p>OFFICER_KELLY</p>
+                        <p>CHIEF_INFO_SEC // APEX_CORP</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="log-card box-glow">
+            <div class="log-header">
+                <span>TRANSMISSION_LOG_002.TXT</span>
+                <span>[ ENCRYPTED ]</span>
+            </div>
+            <div class="log-body">
+                <span class="quote-mark">"</span>
+                <p class="text-white" style="margin-bottom: 1rem;">
+                    "PREVIOUS PROTOCOLS FAILED. ZERO_DAY IMPLEMENTATION SUCCESSFUL. INTRUSION ATTEMPTS REDUCED BY 99.9%. HIGHLY RECOMMEND DEPLOYMENT."
+                </p>
+                <div class="log-footer">
+                    <div class="avatar-placeholder">
+                        <span class="material-symbols-outlined">person</span>
+                    </div>
+                    <div class="user-info">
+                        <p>SYS_ADMIN_X</p>
+                        <p>NETWORK_LEAD // GOV_OS</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Access Level Clearance -->
+    <section>
+        <div class="section-head" style="justify-content: flex-start; gap: 2rem;">
+            <h2 class="section-title text-glow">ACCESS_LEVEL_CLEARANCE</h2>
+        </div>
+        <div class="pricing-grid">
+            <!-- Level 1 -->
+            <div class="pricing-card">
+                <div class="pricing-header">
+                    <h3 class="pricing-title">LEVEL 1: CIVILIAN</h3>
+                    <p class="pricing-price">$0 <span style="font-size: 0.875rem; opacity: 0.6;">/MO</span></p>
+                </div>
+                <div class="pricing-body">
+                    <ul class="pricing-features">
+                        <li class="feature-item"><span class="material-symbols-outlined" style="font-size: 1rem;">check</span> BASIC_FIREWALL</li>
+                        <li class="feature-item"><span class="material-symbols-outlined" style="font-size: 1rem;">check</span> DAILY_SCANS</li>
+                        <li class="feature-item dim"><span class="material-symbols-outlined" style="font-size: 1rem;">close</span> AI_PREDICTION</li>
+                        <li class="feature-item dim"><span class="material-symbols-outlined" style="font-size: 1rem;">close</span> PRIORITY_UPLINK</li>
+                    </ul>
+                </div>
+                <div class="pricing-footer">
+                    <button class="btn-outline btn-full">[ INITIATE ]</button>
+                </div>
+            </div>
+            <!-- Level 5 -->
+            <div class="pricing-card featured">
+                <div class="featured-badge">RECOMMENDED_PROTOCOL</div>
+                <div class="pricing-header">
+                    <h3 class="pricing-title">LEVEL 5: OPERATOR</h3>
+                    <p class="pricing-price">$49 <span style="font-size: 0.875rem; opacity: 0.6;">/MO</span></p>
+                </div>
+                <div class="pricing-body">
+                    <ul class="pricing-features">
+                        <li class="feature-item"><span class="material-symbols-outlined" style="font-size: 1rem;">check</span> ADVANCED_FIREWALL</li>
+                        <li class="feature-item"><span class="material-symbols-outlined" style="font-size: 1rem;">check</span> REAL_TIME_SCANS</li>
+                        <li class="feature-item"><span class="material-symbols-outlined" style="font-size: 1rem;">check</span> AI_PREDICTION</li>
+                        <li class="feature-item dim"><span class="material-symbols-outlined" style="font-size: 1rem;">close</span> PRIORITY_UPLINK</li>
+                    </ul>
+                </div>
+                <div class="pricing-footer">
+                    <button class="btn-primary btn-full animate-pulse">[ INITIATE ]</button>
+                </div>
+            </div>
+            <!-- Level 10 -->
+            <div class="pricing-card">
+                <div class="pricing-header">
+                    <h3 class="pricing-title">LEVEL 10: OMEGA</h3>
+                    <p class="pricing-price">$999 <span style="font-size: 0.875rem; opacity: 0.6;">/MO</span></p>
+                </div>
+                <div class="pricing-body">
+                    <ul class="pricing-features">
+                        <li class="feature-item"><span class="material-symbols-outlined" style="font-size: 1rem;">check</span> OMNI_FIREWALL</li>
+                        <li class="feature-item"><span class="material-symbols-outlined" style="font-size: 1rem;">check</span> QUANTUM_SCANS</li>
+                        <li class="feature-item"><span class="material-symbols-outlined" style="font-size: 1rem;">check</span> NEURAL_NET_AI</li>
+                        <li class="feature-item"><span class="material-symbols-outlined" style="font-size: 1rem;">check</span> PRIORITY_UPLINK</li>
+                    </ul>
+                </div>
+                <div class="pricing-footer">
+                    <button class="btn-outline btn-full">[ INITIATE ]</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="retro-border cta-section">
+        <div class="cta-bg">
+            <div class="cta-overlay"></div>
+            <div class="cta-content box-glow">
+                <h2 class="text-white" style="font-size: 1.875rem; font-weight: 700; margin-bottom: 0.5rem;">SECURE YOUR NETWORK</h2>
+                <p style="margin-bottom: 1.5rem; font-family: var(--font-mono); font-size: 0.875rem; opacity: 0.8;">THREATS ARE EVOLVING. YOUR DEFENSE SHOULD TOO. INITIALIZE ZERO_DAY PROTOCOLS IMMEDIATELY.</p>
+                <div class="cta-form">
+                    <input class="input-field" placeholder="ENTER_EMAIL_ADDRESS..." type="email"/>
+                    <button class="btn-primary" style="justify-content: center;">[ DEPLOY ]</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div style="font-weight: 700; font-size: 1.125rem; margin-bottom: 0.5rem; color: var(--theme-primary); display: flex; align-items: center; gap: 0.5rem;">
+                    <span class="material-symbols-outlined">power_settings_new</span>
+                    SYSTEM_SHUTDOWN? (Y/N)
+                </div>
+                <div class="footer-hex">
+                    <span>00000000</span> <span>50 4B 03 04 14 00 06 00 08 00 00 00 21 00 B6 46</span>
+                    <span>00000010</span> <span>2F 75 01 00 00 00 44 00 00 00 08 00 00 00 6D 69</span>
+                    <span>00000020</span> <span>6D 65 74 79 70 65 61 70 70 6C 69 63 61 74 69 6F</span>
+                </div>
+                <p style="margin-top: 1rem;">© 1984-2024 ZERO_DAY SYSTEMS. ALL RIGHTS RESERVED.</p>
+            </div>
+            
+            <div class="footer-right">
+                <div class="footer-links">
+                    <a href="#">[ LEGAL ]</a>
+                    <a href="#">[ PRIVACY ]</a>
+                    <a href="#">[ CONTACT ]</a>
+                </div>
+                <div>
+                    <p>ADDRESS: SECTOR 7G // MAINFRAME_01</p>
+                    <p>LAT: 34.0522 // LONG: -118.2437</p>
+                </div>
+                <div class="social-links">
+                    <a class="social-icon" href="#">
+                        <span style="font-weight: 700;">X</span>
+                    </a>
+                    <a class="social-icon" href="#">
+                        <span style="font-weight: 700;">L</span>
+                    </a>
+                    <a class="social-icon" href="#">
+                        <span style="font-weight: 700;">G</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
